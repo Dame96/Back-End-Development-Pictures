@@ -35,7 +35,8 @@ def count():
 ######################################################################
 @app.route("/picture", methods=["GET"])
 def get_pictures():
-    pass
+    
+    return jsonify(data), 200
 
 ######################################################################
 # GET A PICTURE
@@ -44,7 +45,13 @@ def get_pictures():
 
 @app.route("/picture/<int:id>", methods=["GET"])
 def get_picture_by_id(id):
-    pass
+    
+    for pic in data:
+        if pic["id"] == id:
+            return jsonify(pic), 200
+        
+    return {"message": "Picture not found, please try again!"}, 404
+
 
 
 ######################################################################
@@ -52,7 +59,21 @@ def get_picture_by_id(id):
 ######################################################################
 @app.route("/picture", methods=["POST"])
 def create_picture():
-    pass
+    
+    new_pic = request.json
+
+    if not new_pic:
+        return {"message": "No data uploaded, please try agian."}, 400
+    
+    for pic in data:
+        if pic["id"] == new_pic["id"]:
+            return {"Message": f"picture with id {pic['id']} already present"}, 302
+
+    data.append(new_pic)
+
+    return new_pic, 201
+
+
 
 ######################################################################
 # UPDATE A PICTURE
@@ -61,11 +82,28 @@ def create_picture():
 
 @app.route("/picture/<int:id>", methods=["PUT"])
 def update_picture(id):
-    pass
+    
+    new_pic = request.json
+
+    for index, pic in enumerate(data):
+        if pic["id"] == id:
+            data[index] = new_pic
+
+            return new_pic, 201
+
+    return {"message": "picture not found"}, 404
+
+
 
 ######################################################################
 # DELETE A PICTURE
 ######################################################################
 @app.route("/picture/<int:id>", methods=["DELETE"])
 def delete_picture(id):
-    pass
+    
+    for pic in data:
+        if pic["id"] == id:
+            data.remove(pic)
+            return "", 204
+    
+    return {"message": "picture not found"}, 404 
